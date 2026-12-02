@@ -5,6 +5,27 @@ Source code: [rgb-alt/research-and-career-adviser](https://github.com/rgb-alt/re
 
 A Streamlit app with two tools: a **PDF chat** that answers questions about a reference document with page citations, and a **resume reviewer** that scores a resume for a target role. It supports three AI backends: OpenAI, Claude (Anthropic API), and a local Ollama server.
 
+## Why use Research & Career Studio?
+
+Reading a long PDF to find one answer is slow, and judging whether a resume fits a role is hard to do objectively. Research & Career Studio addresses both problems in one app:
+
+- **Answers from a document, with page references.** You upload a text-based PDF, such as a research paper, report, manual, or policy, and ask questions in plain language. The app answers only from the most relevant passages and cites the page for each claim, so you can check the source quickly. If the document doesn't contain the answer, the app says so rather than guessing.
+- **A consistent resume review.** The resume reviewer scores your resume against a fixed rubric for a target role (Data Analyst, Machine Learning Engineer, AI Engineer, or Data Engineer). It shows where your evidence is strongest, what gaps a recruiter or applicant tracking system might flag, and three prioritized fixes. Because the score comes from the same rubric each time, you can compare versions of your resume and see whether your changes help.
+- **Honest rewrites.** The review prompt tells the model not to invent qualifications, metrics, or employers. When a number is missing, it uses a placeholder for you to fill in, so you don't end up with claims you can't back up in an interview.
+- **Flexible privacy.** You can choose OpenAI or Claude, which send content to those providers, or a local Ollama server, where your data stays on your own machine.
+
+### Who it's for
+
+- Students and researchers who need to pull specific findings from papers or reports.
+- Job seekers who want a structured, role-specific check on their resume before applying.
+- Anyone who wants to try AI document Q&A without building it from scratch.
+
+### What it doesn't do
+
+- It doesn't work on scanned PDFs without OCR.
+- The resume score indicates fit against this rubric. It doesn't predict hiring decisions.
+- With the Claude backend, PDF search matches keywords rather than meaning, so questions that use different words from the document may retrieve weaker passages.
+
 ## Project files
 
 | File | Purpose |
