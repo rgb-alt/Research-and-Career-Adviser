@@ -1,46 +1,90 @@
 # Research & Career Studio
 
-A Streamlit app for resume feedback and chatting with PDF documents. It supports
-OpenAI and Claude API backends, plus Ollama when the Ollama server is reachable.
+Live app: [research-and-career-adviser.streamlit.app](https://research-and-career-adviser.streamlit.app/)
+Source code: [rgb-alt/research-and-career-adviser](https://github.com/rgb-alt/research-and-career-adviser)
 
-## Run locally
+A Streamlit app with two tools: a **PDF chat** that answers questions about a reference document with page citations, and a **resume reviewer** that scores a resume for a target role. It supports three AI backends: OpenAI, Claude (Anthropic API), and a local Ollama server.
 
-1. Install Python and Ollama if you plan to use the local Ollama backend.
-2. Install the app dependencies:
+## Project files
 
-   ```powershell
-   python -m pip install -r requirements.txt
-   ```
+| File | Purpose |
+| --- | --- |
+| `chat.py` | The entire Streamlit app: UI, PDF processing, retrieval, and resume review |
+| `requirements.txt` | Dependencies: `streamlit`, `openai`, `pypdf`, `numpy`, `python-dotenv` |
+| `.env.example` | Template for `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` |
+| `.gitignore` | Keeps local secrets such as `.env` and `.streamlit/secrets.toml` out of Git |
+| `.devcontainer/` | Development container configuration |
+| `README.md` | Setup and deployment instructions |
 
-3. Copy `.env.example` to `.env` and add the API key(s) you plan to use.
-   The `.env` file is for local use only and must not be uploaded to GitHub.
-4. Start the app:
+## Features
 
-   ```powershell
-   streamlit run chat.py
-   ```
+### 1. Chat with a PDF
 
-## Upload to GitHub
+1. Upload a text-based PDF. Scanned PDFs without selectable text are rejected.
+2. Click **Process PDF** to extract text page by page, split it into overlapping chunks (700 words, 100-word overlap), and index the chunks.
+3. Ask questions in the chat. The app retrieves the 5 most relevant chunks and answers only from them, citing pages as `[Page N]`. If the answer is not in the excerpts, it says so.
+4. Use **Overview and suggested questions** to get a quick local preview, an AI-written summary, and four suggested questions. Clicking a suggestion asks it.
 
-Create a GitHub repository, then upload the project files. Include `chat.py`,
-`requirements.txt`, `.env.example`, and this README. Do not upload `.env` or
-`.streamlit/secrets.toml`; both are ignored by Git.
+### 2. Resume reviewer
 
-## Deploy on Streamlit Community Cloud
+1. Upload a text-based PDF or UTF-8 `.txt` resume.
+2. Choose a target role: Data Analyst, Machine Learning Engineer, AI Engineer, or Data Engineer. Each role has its own list of expectations.
+3. Optionally paste a job description for a more targeted review.
+4. The review begins with a role-fit score out of 100. A score of **85 or higher passes**. Each review includes:
+   - Overall fit
+   - Strongest evidence
+   - Gaps and risks
+   - ATS and keyword suggestions
+   - Three prioritized improvements
+   - A career recommendation, whether the resume passes or fails
+
+The prompt tells the model not to invent qualifications, metrics, or employers, and to use placeholders for missing numbers in rewritten bullets.
+
+## AI backends
+
+| Backend | Chat and review | PDF search | Needs |
+| --- | --- | --- | --- |
+| OpenAI (API) | `gpt-4o-mini` | `text-embedding-3-small` embeddings | `OPENAI_API_KEY` |
+| Claude (API) | `claude-haiku-5-5` by default; editable in the sidebar | Local keyword matching (hashed word counts), no embedding service | `ANTHROPIC_API_KEY` |
+| Ollama (local) | `llama3.2` by default | `nomic-embed-text` embeddings | A running Ollama server (default `http://localhost:11434`) |
+
+With the Claude backend, PDF search is keyword-based rather than semantic, so retrieval depends on shared words between the question and the text.
+
+## Running locally
+
+```bash
+python -m pip install -r requirements.txt
+cp .env.example .env        # then add your API key(s)
+streamlit run chat.py
+```
+
+For the Ollama backend, install Ollama and pull the models first, for example `ollama pull llama3.2` and `ollama pull nomic-embed-text`.
+
+## Deploying on Streamlit Community Cloud
 
 1. Push the project to a GitHub repository.
-2. In [Streamlit Community Cloud](https://share.streamlit.io/), create an app
-   from that repository and select `chat.py` as the app file.
-3. In the app's **Settings → Secrets**, add the API key(s) you intend to use:
+2. In Streamlit Community Cloud, create an app from that repository and select `chat.py`.
+3. Under **Settings → Secrets**, add only the keys you use:
 
    ```toml
    OPENAI_API_KEY = "your-openai-api-key"
    ANTHROPIC_API_KEY = "your-anthropic-api-key"
    ```
 
-   Remove the line for any provider you do not use. Save and restart the app.
-   Do not put real keys in GitHub files or in `.env.example`.
+4. Save and restart the app.
 
-The Ollama backend only works in the deployed app if its server is hosted at an
-address that the Streamlit app can reach; `localhost` on Streamlit Cloud is not
-your personal computer.
+Never commit real keys. The Ollama backend works in the deployed app only if its server is reachable from Streamlit's servers. `localhost` refers to the cloud host, not your computer.
+
+## Privacy
+
+- **OpenAI mode:** PDF excerpts and resume text are sent to OpenAI.
+- **Claude mode:** PDF excerpts and resume text are sent to Anthropic's API.
+- **Ollama mode:** Data stays with the Ollama server you run.
+
+The app shows a notice about where data goes in each mode.
+
+## Notes
+
+- Upload only text-based PDFs. Scanned documents need OCR first.
+- Uploaded files are processed in memory and are not saved to disk by the app.
+- The resume score is a fit indicator for this rubric, not a prediction of hiring outcomes.
